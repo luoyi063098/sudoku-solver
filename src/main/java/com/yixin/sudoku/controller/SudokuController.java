@@ -13,6 +13,10 @@ public class SudokuController {
     @Resource
     private SudokuSolver solver;
 
+    /**
+     * 数独求解 API。
+     * 接收 9×9 JSON 二维数组（0 表示空格），先校验合法性，再调用回溯求解器。
+     */
     @PostMapping("/solve")
     public SolveResult solve(@RequestBody int[][] board) {
         if (!solver.isValidInitial(board)) {

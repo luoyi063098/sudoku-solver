@@ -102,8 +102,10 @@
 </div>
 
 <script>
+    // 81 个 input 元素的引用数组，行优先排列
     let inputs = [];
 
+    /** 动态生成 9×9 网格，每个格子是一个 input[type=number] */
     function createGrid() {
         const grid = document.getElementById('sudokuGrid');
         for (let i = 0; i < 81; i++) {
@@ -119,6 +121,7 @@
         }
     }
 
+    /** 校验输入（仅允许 1~9），合法输入后自动跳到下一格 */
     function onInput(e) {
         const val = e.target.value;
         if (val < 1 || val > 9) {
@@ -128,13 +131,13 @@
         }
         e.target.value = val[0] || '';
         e.target.classList.add('filled');
-        // auto advance to next cell
         const idx = inputs.indexOf(e.target);
         if (idx >= 0 && idx < 80 && val[0]) {
             inputs[idx + 1].focus();
         }
     }
 
+    /** 方向键导航网格；Backspace 清空格子并回退到上一格 */
     function onKeyDown(e) {
         const idx = inputs.indexOf(e.target);
         if (e.key === 'ArrowUp' && idx >= 9) {
@@ -159,6 +162,7 @@
         }
     }
 
+    /** 从页面 input 读取当前棋盘，返回 9×9 二维数组（0=空格） */
     function getBoard() {
         const board = [];
         for (let r = 0; r < 9; r++) {
@@ -172,6 +176,10 @@
         return board;
     }
 
+    /**
+     * 将棋盘数据回填到页面。
+     * solvedIndices 标记哪些格是用户原始输入的，用于区分蓝色（已知）和绿色（解出）。
+     */
     function setBoard(board, solvedIndices) {
         for (let r = 0; r < 9; r++) {
             for (let c = 0; c < 9; c++) {
@@ -189,6 +197,7 @@
         }
     }
 
+    /** 记录用户原始输入的格子索引，以便求解后区分已知格和解答格 */
     function getOriginalFilledIndices() {
         const indices = new Set();
         for (let i = 0; i < 81; i++) {
@@ -199,9 +208,9 @@
         return indices;
     }
 
+    /** 调用后端 API 求解，成功后将结果渲染到网格（原始数字蓝色，解出数字绿色） */
     function solve() {
         const board = getBoard();
-        // check if empty
         const hasInput = board.some(row => row.some(v => v > 0));
         if (!hasInput) {
             showMessage('请先输入数独题目', 'warning');
